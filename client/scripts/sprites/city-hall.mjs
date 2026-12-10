@@ -85,7 +85,8 @@ const PEOPLE = [
   { id: 'girl-7-run', file: 'girl-7-run.png', standing: 520, height: HEIGHT.girl },
   { id: 'office-girl-1', file: 'girl-1-dance.png', standing: 495, height: HEIGHT.officeGirl },
   { id: 'office-girl-5', file: 'girl-5-dance.png', standing: 475, height: HEIGHT.officeGirl },
-  { id: 'mayor', file: 'mayor.png', standing: 942, height: HEIGHT.mayor },
+  // Andando, 4 poses: la primera y la última, de pie (con ellas se le ve quieto al lanzar)
+  { id: 'mayor', file: 'mayor-walk.png', standing: 446, height: HEIGHT.mayor },
 ];
 
 export async function buildCityHallSheets() {

@@ -1,13 +1,15 @@
 /**
  * MÚSICA DEL JUEGO.
  *
- * Hay un ESTILO de música elegido en Opciones (heavy metal, hard rock, black
- * metal o "tu música"). Cada estilo es una LISTA de canciones:
+ * Hay un ESTILO de música elegido en Opciones (8 bits, heavy metal, hard rock,
+ * black metal o "tu música"). Cada estilo es una LISTA de canciones:
  *
  *   - Las del juego: cualquier .ogg o .mp3 que haya en
  *     client/src/assets/music/<estilo>/. Suenan AL AZAR, una detrás de otra.
  *     No hay que tocar código: Vite detecta al compilar qué archivos existen
- *     (import.meta.glob).
+ *     (import.meta.glob). La primera que suena (al entrar o al cambiar de
+ *     estilo) empieza en un punto al azar de la canción: así cada visita
+ *     suena distinta. Las siguientes, desde el principio.
  *   - "Tu música": las que ha subido el jugador. Suenan EN ORDEN (un álbum
  *     se oye como es) y vuelven a empezar al acabar.
  *
@@ -22,7 +24,7 @@
 import { loadCustomTracks, saveCustomTracks, type CustomTrack } from './customTrackStore';
 
 /** Estilos con canciones propias del juego, en el orden del menú (= nombre de su carpeta). */
-export const MUSIC_STYLES = ['heavy-metal', 'hard-rock', 'black-metal'] as const;
+export const MUSIC_STYLES = ['8-bit', 'heavy-metal', 'hard-rock', 'black-metal'] as const;
 
 /** 'custom' = la música que ha subido el jugador. */
 export type MusicStyle = (typeof MUSIC_STYLES)[number] | 'custom';
@@ -92,6 +94,8 @@ class MusicPlayer {
   private customTracks: Track[] = [];
   /** Canciones seguidas que no se han podido reproducir: si fallan todas, se para. */
   private failures = 0;
+  /** true si la próxima canción que empiece debe hacerlo en un punto al azar (ver startAudio). */
+  private randomStart = false;
   private snapshot = this.buildSnapshot();
   private readonly listeners = new Set<() => void>();
 
@@ -111,6 +115,7 @@ class MusicPlayer {
   play(): void {
     if (this.active) return;
     this.active = true;
+    this.randomStart = true;
     this.index = this.firstIndex();
     this.startCurrent();
   }
@@ -132,6 +137,7 @@ class MusicPlayer {
   setStyle(style: MusicStyle): void {
     if (style === 'custom' && !this.customTracks.length) return;
     this.update({ style });
+    this.randomStart = true;
     this.index = this.firstIndex();
     this.startCurrent();
   }
@@ -206,6 +212,16 @@ class MusicPlayer {
     audio.volume = this.stored.volume;
     audio.muted = this.stored.muted;
     audio.onended = () => this.nextTrack();
+    // Las del juego empiezan en un punto al azar (hasta el 90 %, para que no
+    // acabe nada más empezar); las del jugador, no: un álbum se oye entero.
+    // La duración solo se sabe cuando el navegador ha leído la cabecera del archivo
+    if (this.randomStart && this.stored.style !== 'custom') {
+      audio.onloadedmetadata = () => {
+        if (Number.isFinite(audio.duration))
+          audio.currentTime = Math.random() * audio.duration * 0.9;
+      };
+    }
+    this.randomStart = false;
     audio.onplaying = () => {
       this.failures = 0;
     };
@@ -272,7 +288,11 @@ class MusicPlayer {
   private stopAudio(): void {
     if (this.audio) {
       // Sin quitar los avisos, al parar podría saltar onerror y pasar de canción solo
-      this.audio.onended = this.audio.onerror = this.audio.onplaying = null;
+      this.audio.onended =
+        this.audio.onerror =
+        this.audio.onplaying =
+        this.audio.onloadedmetadata =
+          null;
       this.audio.pause();
     }
     this.audio = null;

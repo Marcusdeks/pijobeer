@@ -180,8 +180,9 @@ export const LEVELS: readonly LevelDefinition[] = [
     // Dentro del ayuntamiento: la planta baja (una fiesta con bolas de
     // discoteca) y, al acabar con sus seguratas, el despacho del alcalde
     alley: null,
-    // Cada segurata lanza algo cada 2,5 s desde que salta la alarma
-    interior: { guards: 4, throwGap: 150 },
+    // Cada segurata lanza algo cada 2 s desde que salta la alarma (los de
+    // barriles, menos: ver throwScale en CITY_HALL)
+    interior: { guards: 4, throwGap: 120 },
     // Las kills del nivel son los seguratas: hasta eliminarlos a todos no se sube
     killsToComplete: 4,
     distanceToComplete: 0,

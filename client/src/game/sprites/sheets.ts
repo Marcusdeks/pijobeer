@@ -255,8 +255,9 @@ export function dancerFrame(girl: DancerGirl, action: DancerAction, steps: numbe
 
 /**
  * Los jefes del despacho: su fila y la pose que ponen al coger impulso
- * (windup) y al lanzar (recover). El alcalde tiene un solo dibujo; sus chicas
- * lanzan con poses de su baile (la rubia es la chica 1; la pelirroja, la 5).
+ * (windup) y al lanzar (recover). El alcalde anda con 4 poses y lanza de pie
+ * (la 0); sus chicas lanzan con poses de su baile (la rubia es la chica 1; la
+ * pelirroja, la 5).
  */
 const OFFICE_BOSS_ART = {
   mayor: { animation: 'mayor', windup: 0, recover: 0 },

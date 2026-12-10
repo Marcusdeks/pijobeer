@@ -253,7 +253,7 @@ export const ENEMY_TYPES = {
   },
   /**
    * Segurata del nivel 6: no cae, ya está en su sitio de la planta baja,
-   * bailando (ver CITY_HALL). Aguanta 6 abrechapas y NO dispara espuma: desde
+   * bailando (ver CITY_HALL). Aguanta 8 abrechapas y NO dispara espuma: desde
    * que salta la alarma solo lanza botellas o barriles (CITY_HALL.hall.guards).
    * Por eso sus datos de disparo están a cero. Su caja es la del protagonista:
    * miden lo mismo.
@@ -264,7 +264,7 @@ export const ENEMY_TYPES = {
     speed: 0,
     shootCooldown: 0,
     firstShot: [0, 0],
-    hits: 6,
+    hits: 8,
     aimed: false,
     aimAround: false,
     streams: 0,

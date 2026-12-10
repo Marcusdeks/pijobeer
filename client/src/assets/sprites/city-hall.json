@@ -1,6 +1,6 @@
 {
   "_generado": "Archivo generado por \"npm run sprites\". No lo edites a mano: cambia el script.",
-  "frameWidth": 68,
+  "frameWidth": 76,
   "frameHeight": 88,
   "rows": 15,
   "animations": {
@@ -62,11 +62,11 @@
     },
     "mayor": {
       "row": 14,
-      "frames": 1
+      "frames": 4
     }
   },
   "anchor": {
-    "x": 34,
+    "x": 38,
     "y": 87
   }
 }

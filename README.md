@@ -258,9 +258,9 @@ el menú los niveles bloqueados solo piden superar el anterior.
     **bocadillo de cómic** pixel (la 3 de lado hasta una **puerta** del lateral, que se abre —se oscurece—
     mientras llega y se cierra cuando ha entrado; la 7 de espaldas escalera arriba y la 5, que no tiene
     dibujo de huir, con sus poses de susto hacia un arco) y los seguratas, que no disparan espuma,
-    **lanzan algo** cada 2,5 s (`throwGap` en `levels.ts`): los de arriba, botellas; los de los
+    **lanzan algo** cada 2 s (`throwGap` en `levels.ts`): los de arriba, botellas; los de los
     laterales, uno barriles de madera (la mitad de veces, `throwScale: 2`) y el otro de hierro (un
-    tercio, `throwScale: 3`). Aguantan 6 abrechapas y dan 100 puntos.
+    tercio, `throwScale: 3`). Aguantan 8 abrechapas y dan 100 puntos.
     Están en la mitad de arriba, donde el jugador no llega: no caen ni se les puede empujar. No cae nada
     más. Se sube cuando no queda **ninguno**, de uno en uno, aunque un admin fije otra cifra de enemigos.
   - Sin seguratas, el protagonista **sube solo** por la escalera del centro (la misma escena de puerta que
@@ -402,14 +402,15 @@ fondo que no es magenta liso, restos fuera de las poses o poses cortadas por el 
 
 ### Música
 
-En _Opciones_ se elige el **volumen** y el **estilo**: _Heavy metal_, _Hard rock_, _Black metal_ o
-**_Tu música_**. Los ajustes se recuerdan en el navegador.
+En _Opciones_ se elige el **volumen** y el **estilo**: _8 bits_ (el de por defecto), _Heavy metal_,
+_Hard rock_, _Black metal_ o **_Tu música_**. Los ajustes se recuerdan en el navegador.
 
-- Las canciones de cada estilo van en `client/src/assets/music/<estilo>/` (`heavy-metal`, `hard-rock`,
-  `black-metal`), con cualquier nombre (.ogg o .mp3). Suenan **al azar**, una detrás de otra. No hay que
-  tocar código: el juego las detecta al compilar.
+- Las canciones de cada estilo van en `client/src/assets/music/<estilo>/` (`8-bit`, `heavy-metal`,
+  `hard-rock`, `black-metal`), con cualquier nombre (.ogg o .mp3). Suenan **al azar**, una detrás de otra, y
+  la primera empieza en un **punto al azar** de la canción. No hay que tocar código: el juego las detecta al
+  compilar.
 - `pijobeer/sound/<estilo>/` funciona igual, pero está en `.gitignore`: lo que hay ahí (p. ej. las canciones
-  de black metal) suena en local y nunca se publica, por los derechos de autor.
+  de 8 bits y de black metal) suena en local y nunca se publica, por los derechos de autor.
 - Solo suena en la página de _Jugar_ (menú y partida), sin cortarse al pasar de una a otra. El altavoz
   (silenciar) y el volumen están junto a la barra, en Opciones y en el menú de pausa (tecla P).
 - **Tu música**: el jugador sube canciones **.mp3** sueltas o **una carpeta entera** (un álbum). Suenan en

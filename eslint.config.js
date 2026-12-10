@@ -13,7 +13,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/coverage', '**/node_modules', 'server/prisma/migrations'] },
+  { ignores: ['**/dist', '**/coverage', '**/node_modules', 'server/prisma/migrations', 'DEMO'] },
 
   // Reglas base de JavaScript y TypeScript para todo
   js.configs.recommended,

@@ -107,6 +107,7 @@
     "volume": "Volume",
     "style": "Style",
     "styles": {
+      "8-bit": "8-bit",
       "heavy-metal": "Heavy metal",
       "hard-rock": "Hard rock",
       "black-metal": "Black metal",
