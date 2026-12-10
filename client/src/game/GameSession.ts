@@ -589,8 +589,21 @@ export class GameSession {
     this.bosses = this.bosses.filter((boss) => !boss.isDead);
   }
 
-  /** true si aún vive alguno de los jefes que protegen a este (BOSS[id].guardedBy). */
-  private isGuarded(boss: Boss): boolean {
+  /**
+   * Los jefes que salen en la barra de vida: todos menos los que solo protegen
+   * a otro (las chicas del despacho). Así, en el nivel 6 la barra es solo la
+   * del alcalde y empieza llena; con dos jefes iguales (los pijos), los dos.
+   */
+  get barBosses(): Boss[] {
+    const guardians = this.level.bosses.flatMap(guardiansOf);
+    return this.bosses.filter((boss) => !guardians.includes(boss.id));
+  }
+
+  /**
+   * true si aún vive alguno de los jefes que protegen a este (BOSS[id].guardedBy):
+   * entonces es invulnerable (y el renderer pinta su barra de metal).
+   */
+  isGuarded(boss: Boss): boolean {
     return guardiansOf(boss.id).some((id) => this.bosses.some((other) => other.id === id));
   }
 

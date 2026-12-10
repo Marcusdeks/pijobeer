@@ -224,9 +224,11 @@ export function renderGame(
   });
   fillPixelText(ctx, hud, 10, 10, COLORS.hud);
 
-  const [firstBoss] = session.bosses;
+  const barBosses = session.barBosses;
+  const [firstBoss] = barBosses;
   if (firstBoss) {
-    drawBossBar(ctx, session.bosses, labels.bossName(firstBoss.id, session.level.bosses.length));
+    const name = labels.bossName(firstBoss.id, session.level.bosses.length);
+    drawBossBar(ctx, barBosses, name, session.isGuarded(firstBoss));
   }
 
   // 5. Fin de partida (la pausa y la victoria son menús HTML, ver la cabecera del archivo)
@@ -553,10 +555,19 @@ function drawBoss(ctx: CanvasRenderingContext2D, boss: Boss, assets: RenderAsset
  * (los dos pijos), la barra es la vida que les queda entre los que siguen
  * VIVOS. Al caer uno, GameSession lo quita de la lista y la barra pasa a ser
  * solo la del otro, así que vuelve a verse más llena aunque él no se haya curado.
+ * Los que solo protegen a otro (las chicas del alcalde) no cuentan: ver
+ * GameSession.barBosses.
+ * @param guarded - el jefe es invulnerable (le protegen): la barra sale de
+ *   metal gris, y roja cuando ya se le puede hacer daño
  */
-function drawBossBar(ctx: CanvasRenderingContext2D, bosses: readonly Boss[], name: string): void {
+function drawBossBar(
+  ctx: CanvasRenderingContext2D,
+  bosses: readonly Boss[],
+  name: string,
+  guarded: boolean,
+): void {
   const health = bosses.reduce((sum, boss) => sum + boss.health, 0);
-  const maxHealth = bosses[0]!.maxHealth * bosses.length;
+  const maxHealth = bosses.reduce((sum, boss) => sum + boss.maxHealth, 0);
   const x = Math.round(ARENA.width / 2 - BOSS_BAR.width / 2);
   const y = BOSS_BAR.top;
 
@@ -568,9 +579,26 @@ function drawBossBar(ctx: CanvasRenderingContext2D, bosses: readonly Boss[], nam
   const { border } = BOSS_BAR;
   ctx.fillStyle = COLORS.bossBarFrame;
   ctx.fillRect(x - border, y - border, BOSS_BAR.width + border * 2, BOSS_BAR.height + border * 2);
+  const width = Math.round((BOSS_BAR.width * health) / maxHealth);
+  if (guarded) return drawMetalBar(ctx, x, y, width);
   // En fase de furia la barra cambia de color para avisar al jugador
   ctx.fillStyle = bosses.some((boss) => boss.isEnraged) ? COLORS.bossEnraged : COLORS.bossHealth;
-  ctx.fillRect(x, y, Math.round((BOSS_BAR.width * health) / maxHealth), BOSS_BAR.height);
+  ctx.fillRect(x, y, width, BOSS_BAR.height);
+}
+
+/**
+ * Barra de un jefe invulnerable, en gris metalizado: tres franjas (brillo
+ * arriba, cuerpo y sombra abajo), que en pixel art bastan para que parezca
+ * metal sin degradados.
+ */
+function drawMetalBar(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
+  const band = Math.max(1, Math.round(BOSS_BAR.height / 4));
+  ctx.fillStyle = COLORS.bossMetal;
+  ctx.fillRect(x, y, width, BOSS_BAR.height);
+  ctx.fillStyle = COLORS.bossMetalShine;
+  ctx.fillRect(x, y, width, band);
+  ctx.fillStyle = COLORS.bossMetalShade;
+  ctx.fillRect(x, y + BOSS_BAR.height - band, width, band);
 }
 
 /**

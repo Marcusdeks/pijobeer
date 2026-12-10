@@ -257,9 +257,9 @@ el menú los niveles bloqueados solo piden superar el anterior.
     **apagan las luces** (con ellas no se verían los disparos), las chicas se asustan y huyen gritando en un
     **bocadillo de cómic** pixel (la 3 de lado hasta una **puerta** del lateral, que se abre —se oscurece—
     mientras llega y se cierra cuando ha entrado; la 7 de espaldas escalera arriba y la 5, que no tiene
-    dibujo de huir, con sus poses de susto hacia un arco) y los seguratas disparan 3 chorros en abanico
-    cada 1,7 s y **lanzan algo** cada 2,5 s (`throwGap` en `levels.ts`): los de arriba, botellas; los de
-    los laterales, uno barriles de madera y el otro de hierro. Aguantan 12 abrechapas y dan 100 puntos.
+    dibujo de huir, con sus poses de susto hacia un arco) y los seguratas, que no disparan espuma,
+    **lanzan algo** cada 2,5 s (`throwGap` en `levels.ts`): los de arriba, botellas; los de los
+    laterales, uno barriles de madera y el otro de hierro. Aguantan 6 abrechapas y dan 100 puntos.
     Están en la mitad de arriba, donde el jugador no llega: no caen ni se les puede empujar. No cae nada
     más. Se sube cuando no queda **ninguno**, de uno en uno, aunque un admin fije otra cifra de enemigos.
   - Sin seguratas, el protagonista **sube solo** por la escalera del centro (la misma escena de puerta que
@@ -270,7 +270,9 @@ el menú los niveles bloqueados solo piden superar el anterior.
     despacio que en la calle. Las chicas le **protegen** (`guardedBy` en `BOSS`, que vale para cualquier
     jefe futuro): mientras vivan es **invulnerable** y, si se le dispara, una de ellas le lanza una
     cerveza gritándole «¡Tome, alcalde, cúrese con esta cerveza!» (`CITY_HALL.office.heal`; se puede
-    romper de un abrechapas). Ninguno de los tres tiene furia.
+    romper de un abrechapas). Las chicas aguantan 12 abrechapas. Ninguno de los tres tiene furia. La
+    **barra de vida** es solo la del alcalde (`GameSession.barBosses`): de **gris metalizado** mientras es
+    invulnerable y roja cuando caen las chicas.
   - Al derrotarlos, el protagonista **baja solo por la alfombra** hasta salir por abajo, la pantalla funde
     a negro y aparece en lo alto de la escalera de la planta baja, ya vacía y sin luces. Tras su último
     texto **baja la escalera** hasta salir, otro fundido a negro y la victoria.
@@ -308,7 +310,7 @@ el menú los niveles bloqueados solo piden superar el anterior.
 
 - **Dificultad** (en _Opciones_; se recuerda en el navegador): _Fácil_, _Normal_ (el juego tal cual) y
   _Difícil_. Multiplica velocidad y ritmo de botellas, vida de los jefes, daño recibido, puntos
-  (×0,5 / ×1 / ×2), latas y **disparos del jugador** (~2,6 / 2,2 / 1,8 por segundo hasta el nivel 4).
+  (×0,5 / ×1 / ×2), latas y **disparos del jugador** (~3,2 / 2,6 / 2,1 por segundo hasta el nivel 4).
   Valores: `packages/shared/src/difficulty.ts`.
 - Las reglas finales de una partida (nivel + dificultad + trucos de admin) se calculan en un único sitio:
   `game/rules.ts`.

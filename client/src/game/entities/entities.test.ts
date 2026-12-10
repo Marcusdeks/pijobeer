@@ -617,18 +617,19 @@ describe('Enemy (segurata colocado)', () => {
     expect(guard.look).toBe(2);
   });
 
-  it('no dispara hasta la alarma; después, su abanico hacia el jugador', () => {
-    const guard = Enemy.placed('guard', feet, 1, fixedRandom);
-    const shots = (steps: number) =>
-      Array.from({ length: steps }, () => guard.update(target)).flat();
-    expect(shots(300)).toHaveLength(0);
+  it('no dispara nunca, ni tras la alarma: solo lanza cosas (throwAt), y eso desde la alarma', () => {
+    const guard = Enemy.placed('guard', feet, 1, fixedRandom, { types: ['normal'], gap: 50 });
+    const run = (steps: number) =>
+      Array.from({ length: steps }, () => ({
+        shots: guard.update(target).length,
+        thrown: guard.throwAt(target, fixedRandom, 1),
+      }));
+    expect(run(300).every(({ shots, thrown }) => shots === 0 && thrown === null)).toBe(true);
 
     guard.arm();
-    const [maxFirstShot] = ENEMY_TYPES.guard.firstShot.slice(-1);
-    const fan = shots(maxFirstShot!);
-    expect(fan).toHaveLength(ENEMY_TYPES.guard.streams);
-    // Hacia abajo, que es donde está el jugador
-    for (const bullet of fan) expect(bullet.velocityY).toBeGreaterThan(0);
+    const armed = run(300);
+    expect(armed.every(({ shots }) => shots === 0)).toBe(true);
+    expect(armed.some(({ thrown }) => thrown !== null)).toBe(true);
   });
 
   it('aguanta sus impactos (con destello) y muere con el último', () => {

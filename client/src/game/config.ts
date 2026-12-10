@@ -76,11 +76,11 @@ export const PLAYER = {
   speed: 5,
   maxHealth: 100,
   /**
-   * Pasos entre disparo y disparo en dificultad normal (27 = 2,2 disparos por
+   * Pasos entre disparo y disparo en dificultad normal (23 = 2,6 disparos por
    * segundo). La dificultad lo multiplica (fireRate en difficulty.ts) y, desde
-   * el nivel 5, también su subida de nivel (HERO_LEVEL_UPS en levels.ts: 21 pasos).
+   * el nivel 5, también su subida de nivel (HERO_LEVEL_UPS en levels.ts: 18 pasos).
    */
-  shootCooldown: 27,
+  shootCooldown: 23,
   /** Distancia entre la parte de arriba del jugador y el borde inferior al empezar (deja 16 px bajo los pies). */
   spawnBottomOffset: 80,
 } as const;
@@ -253,21 +253,22 @@ export const ENEMY_TYPES = {
   },
   /**
    * Segurata del nivel 6: no cae, ya está en su sitio de la planta baja,
-   * bailando (ver CITY_HALL). Aguanta 12 abrechapas y, desde que salta la
-   * alarma, dispara 3 chorros en abanico hacia el jugador cada 1,7 s. Su caja
-   * es la del protagonista: miden lo mismo.
+   * bailando (ver CITY_HALL). Aguanta 6 abrechapas y NO dispara espuma: desde
+   * que salta la alarma solo lanza botellas o barriles (CITY_HALL.hall.guards).
+   * Por eso sus datos de disparo están a cero. Su caja es la del protagonista:
+   * miden lo mismo.
    */
   guard: {
     kind: 'guard',
     variant: 'guard',
     speed: 0,
-    shootCooldown: 100,
-    firstShot: [20, 80],
-    hits: 12,
-    aimed: true,
-    aimAround: true,
-    streams: 3,
-    spreadDeg: 30,
+    shootCooldown: 0,
+    firstShot: [0, 0],
+    hits: 6,
+    aimed: false,
+    aimAround: false,
+    streams: 0,
+    spreadDeg: 0,
     width: 30,
     height: 64,
   },
@@ -420,7 +421,8 @@ const BOSS_BASE = {
 const OFFICE_GIRL = {
   ...BOSS_BASE,
   attack: 'bottles',
-  health: 120,
+  // 12 abrechapas: caen pronto, porque hasta entonces el alcalde es invulnerable
+  health: 60,
   /** Caja de colisión: el cuerpo (miden 70 de alto; los brazos al bailar no cuentan). */
   width: 30,
   height: 66,
@@ -918,6 +920,10 @@ export const COLORS = {
   bossHealth: '#ff3b3b',
   /** Barra del jefe en fase de furia. */
   bossEnraged: '#ff00c8',
+  /** Barra del jefe invulnerable (el alcalde con sus chicas vivas): metal gris, con brillo y sombra. */
+  bossMetal: '#9aa3ad',
+  bossMetalShine: '#e4e9ee',
+  bossMetalShade: '#5c636b',
   /** Marco oscuro de las barras del jugador y de los jefes. */
   playerBarFrame: 'rgba(0, 0, 0, 0.6)',
   bossBarFrame: 'rgba(0, 0, 0, 0.7)',

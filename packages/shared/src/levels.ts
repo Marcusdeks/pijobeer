@@ -46,7 +46,7 @@ export interface LevelDefinition {
    * Niveles dentro del ayuntamiento (el 6), en salas fijas que no avanzan.
    * Se empieza en la planta baja con `guards` seguratas ya colocados: hay que
    * eliminarlos a todos, de uno en uno, para subir al despacho del alcalde,
-   * donde esperan los jefes. Cada segurata, además de disparar, lanza algo
+   * donde esperan los jefes. Cada segurata no dispara: lanza algo
    * cada `throwGap` pasos (botellas o barriles: ver CITY_HALL en el cliente).
    * null = nivel de calle.
    */

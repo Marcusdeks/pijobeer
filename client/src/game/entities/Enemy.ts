@@ -11,10 +11,9 @@
  *   - Lanzado por un jefe (thrown): sale recto hacia donde estaba el jugador
  *     al lanzarlo (THROWN), sin cambiar de rumbo. Las botellas disparan hacia
  *     donde van; los barriles, hacia el jugador, como siempre.
- *   - Colocado (placed, los seguratas): no se mueve. Dispara como un barril,
- *     pero solo desde que GameSession le avisa de que ha saltado la alarma
- *     (arm). Además lanza cosas cada cierto tiempo (throwAt): botellas o
- *     barriles, como los jefes (ver THROWN).
+ *   - Colocado (placed, los seguratas): no se mueve ni dispara espuma. Desde
+ *     que GameSession le avisa de que ha saltado la alarma (arm), lanza cosas
+ *     cada cierto tiempo (throwAt): botellas o barriles, como los jefes (ver THROWN).
  *
  * Cada disparo de una botella es una pequeña animación:
  *
@@ -251,7 +250,9 @@ export class Enemy implements Rect {
     this.age++;
     this.x += this.velocity.x;
     this.y += this.velocity.y;
-    if (!this.armed) return [];
+    // Los seguratas no disparan espuma: solo lanzan (throwAt). Con las dos
+    // cosas a la vez, en una sala cerrada, no había forma de esquivarlo todo
+    if (!this.armed || this.stats.kind === 'guard') return [];
     return this.stats.kind === 'bottle' ? this.updateBottleShot() : this.updateDirectShot(target);
   }
 

@@ -222,13 +222,13 @@ describe('aparición de botellas y progresión', () => {
     expect(session(3, { modifiers: withModifiers({ killsToComplete: 5 }) }).rules.killGoal).toBe(5);
   });
 
-  it('se dispara menos cuanto más difícil (~2,6 / 2,2 / 1,8 disparos por segundo)', () => {
+  it('se dispara menos cuanto más difícil (~3,2 / 2,6 / 2,1 disparos por segundo)', () => {
     const shotsPerSecond = (difficulty: 'easy' | 'normal' | 'hard') =>
       60 / session(1, { difficulty }).rules.shootCooldown;
-    // La espera se redondea a pasos enteros (23 / 27 / 34), así que las cifras son aproximadas
-    expect(shotsPerSecond('easy')).toBeCloseTo(2.6, 1);
-    expect(shotsPerSecond('normal')).toBeCloseTo(2.2, 1);
-    expect(shotsPerSecond('hard')).toBeCloseTo(1.8, 1);
+    // La espera se redondea a pasos enteros (19 / 23 / 29), así que las cifras son aproximadas
+    expect(shotsPerSecond('easy')).toBeCloseTo(3.2, 1);
+    expect(shotsPerSecond('normal')).toBeCloseTo(2.6, 1);
+    expect(shotsPerSecond('hard')).toBeCloseTo(2.1, 1);
   });
 });
 
@@ -891,7 +891,7 @@ describe('nivel 6', () => {
     expect(game.dancers.some((dancer) => dancer.isShouting)).toBe(false);
   });
 
-  it('al primer disparo salta la alarma: se apagan las luces, las chicas gritan y huyen, y los seguratas disparan', () => {
+  it('al primer disparo salta la alarma: se apagan las luces, las chicas gritan y huyen', () => {
     const game = session(6, { modifiers: withModifiers({ invincible: true }) });
     game.step(fakeInput('shoot'));
     expect(game.partyLights).toBe(false);
@@ -900,14 +900,9 @@ describe('nivel 6', () => {
 
     run(game, CITY_HALL.dancer.scaredSteps);
     expect(game.dancers.every((dancer) => dancer.action === 'run')).toBe(true);
-    let shots = 0;
-    for (let i = 0; i < 600 && game.dancers.length > 0; i++) {
-      game.step(fakeInput());
-      shots += game.enemyBullets.length;
-    }
+    for (let i = 0; i < 600 && game.dancers.length > 0; i++) game.step(fakeInput());
     // Llegan a su salida, desaparecen y se retiran
     expect(game.dancers).toHaveLength(0);
-    expect(shots).toBeGreaterThan(0);
   });
 
   it('los seguratas lanzan cosas: los de arriba, botellas; los de los laterales, cada uno su barril', () => {
@@ -1037,6 +1032,22 @@ describe('nivel 6', () => {
     // La lanza una de sus chicas (y así el renderer sabe a quién ponerle el bocadillo)
     const thrower = game.heals[0]?.thrower ?? 'blonde';
     expect(['blonde', 'redhead']).toContain(thrower);
+  });
+
+  it('la barra de vida es solo la del alcalde: llena al entrar y protegida hasta que caen sus chicas', () => {
+    const game = inOffice();
+    const mayor = byId(game, 'mayor');
+    expect(game.barBosses).toEqual([mayor]);
+    expect(mayor.health).toBe(mayor.maxHealth);
+    expect(game.isGuarded(mayor)).toBe(true);
+    for (const id of ['blonde', 'redhead'] as const) {
+      const girl = byId(game, id);
+      while (girl.health > PLAYER_BULLET.damage) girl.hit();
+      shoot(game, girl);
+      game.step(fakeInput());
+    }
+    expect(game.barBosses).toEqual([mayor]);
+    expect(game.isGuarded(mayor)).toBe(false);
   });
 
   it('la cerveza para el alcalde se puede romper de un abrechapas', () => {
