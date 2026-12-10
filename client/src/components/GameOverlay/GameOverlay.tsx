@@ -1,5 +1,5 @@
 /**
- * MENÚ SUPERPUESTO AL JUEGO (pausa y victoria).
+ * MENÚ SUPERPUESTO AL JUEGO (pausa, victoria y derrota).
  *
  * Se pinta encima del canvas, oscureciéndolo. Es HTML y no dibujo del canvas
  * a propósito: los botones se pueden usar con ratón, con teclado (Tab/Enter)
@@ -16,8 +16,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import styles from './GameOverlay.module.css';
 
 interface GameOverlayProps {
-  /** 'pause' = textos blancos; 'victory' = textos verde neón. */
-  variant: 'pause' | 'victory';
+  /** 'pause' = textos blancos; 'victory' = verde neón; 'gameover' = rojo (los dos, en letra pixel). */
+  variant: 'pause' | 'victory' | 'gameover';
   title: string;
   /** Líneas de texto bajo el título (resumen, nivel desbloqueado...). */
   subtitle?: ReactNode;

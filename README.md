@@ -259,7 +259,8 @@ el menú los niveles bloqueados solo piden superar el anterior.
     mientras llega y se cierra cuando ha entrado; la 7 de espaldas escalera arriba y la 5, que no tiene
     dibujo de huir, con sus poses de susto hacia un arco) y los seguratas, que no disparan espuma,
     **lanzan algo** cada 2,5 s (`throwGap` en `levels.ts`): los de arriba, botellas; los de los
-    laterales, uno barriles de madera y el otro de hierro. Aguantan 6 abrechapas y dan 100 puntos.
+    laterales, uno barriles de madera (la mitad de veces, `throwScale: 2`) y el otro de hierro (un
+    tercio, `throwScale: 3`). Aguantan 6 abrechapas y dan 100 puntos.
     Están en la mitad de arriba, donde el jugador no llega: no caen ni se les puede empujar. No cae nada
     más. Se sube cuando no queda **ninguno**, de uno en uno, aunque un admin fije otra cifra de enemigos.
   - Sin seguratas, el protagonista **sube solo** por la escalera del centro (la misma escena de puerta que
@@ -332,6 +333,8 @@ el menú los niveles bloqueados solo piden superar el anterior.
 
 - **Pausa** (tecla P): menú con el **altavoz** (silenciar) y la barra de **volumen** de la música,
   _Continuar_, _Reiniciar nivel_ (vuelve a empezar el mismo nivel desde cero) y _Salir al menú principal_.
+- **Derrota** (_GAME OVER_): menú en rojo con letras pixel art, con _Reiniciar nivel_ y _Volver al menú_
+  (ya no se vuelve al menú solo). La partida perdida también se guarda.
 - **Victoria**: menú en verde neón con letras pixel art (fuente _Press Start 2P_) con _Siguiente nivel_
   (si existe) y _Volver al menú_. Se desbloquea el siguiente nivel y se guarda la partida.
 - Al entrar en el menú y al empezar una partida la página se **centra sola**: el menú y el juego están en
@@ -357,7 +360,7 @@ La web imita a las recreativas, como el juego. Todo sale de los **design tokens*
   hunden un píxel gordo. Las casillas de texto, al revés: hundidas.
 - **Animaciones a saltos** (`--transition` usa `steps()`), como un sprite que cambia de frame.
 - Fondo con una rejilla de puntos y **líneas de barrido de monitor CRT** suaves por encima de todo.
-- En el canvas, el marcador, el nombre de los jefes y el _GAME OVER_ usan la misma letra pixel, con
+- En el canvas, el marcador, y el nombre de los jefes usan la misma letra pixel, con
   sombra dura para leerse sobre fondos claros.
 
 ### Idiomas

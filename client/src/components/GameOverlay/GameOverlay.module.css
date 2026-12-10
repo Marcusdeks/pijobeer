@@ -55,7 +55,8 @@
 /* ---- Victoria: verde neón en letras pixeladas ("de 8 bits") ----
    Toda la ventana (título, textos y botones) usa la fuente pixel art; los
    botones la heredan porque global.css les pone "font: inherit". */
-.victory {
+.victory,
+.gameover {
   font-family: var(--font-pixel);
   gap: 1.4rem;
 }
@@ -72,18 +73,21 @@
     0 0 24px var(--color-neon-glow);
 }
 
-.victory .title {
+.victory .title,
+.gameover .title {
   font-size: clamp(1.4rem, 5vw, 2.6rem);
   letter-spacing: 2px;
   line-height: 1.3;
 }
 
-.victory .subtitle {
+.victory .subtitle,
+.gameover .subtitle {
   font-size: clamp(0.55rem, 1.6vw, 0.8rem);
   line-height: 2;
 }
 
-.victory .actions > * {
+.victory .actions > *,
+.gameover .actions > * {
   font-size: 0.7rem;
   letter-spacing: 0;
 }
@@ -99,6 +103,12 @@
   to {
     opacity: 0.82;
   }
+}
+
+/* ---- Derrota: el mismo aspecto de 8 bits que la victoria, pero en rojo y sin parpadeo ---- */
+.gameover .title {
+  color: #ff3b3b;
+  text-shadow: 3px 3px 0 #7a0000;
 }
 
 /* Quien tiene activado "reducir movimiento" no ve el parpadeo */

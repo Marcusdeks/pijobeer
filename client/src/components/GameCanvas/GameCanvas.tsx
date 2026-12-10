@@ -150,7 +150,6 @@ export function GameCanvas({
   useEffect(() => {
     labelsRef.current = {
       hud: (data) => t(data.required === null ? 'play.hud' : 'play.hudWithGoal', data),
-      gameOver: t('play.gameOver'),
       bossName: (id, count) => t(`play.bosses.${id}`, { count }),
       shout: (girl) => t(`play.shouts.girl${girl}`),
       healShout: t('play.healShout'),

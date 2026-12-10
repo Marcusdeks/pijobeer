@@ -362,13 +362,13 @@ export class GameSession {
     // exacto, y solo la que sale por la puerta trae viaDoor
     const dancers: readonly HallDancer[] = CITY_HALL.hall.dancers;
     const offset = (index: number) => index * 5;
-    this.enemies = guards.map(({ look, x, y, throws }, index) =>
+    this.enemies = guards.map(({ look, x, y, throws, throwScale }, index) =>
       Enemy.placed(
         'guard',
         { x, y },
         look,
         this.random,
-        { types: throws, gap: throwGap },
+        { types: throws, gap: throwGap * throwScale },
         offset(index),
       ),
     );

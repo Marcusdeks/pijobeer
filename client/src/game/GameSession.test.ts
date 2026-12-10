@@ -913,7 +913,7 @@ describe('nivel 6', () => {
 
     game.step(fakeInput('shoot'));
     const thrown = new Set<string>();
-    for (let i = 0; i < getLevel(6).interior!.throwGap * 2; i++) {
+    for (let i = 0; i < getLevel(6).interior!.throwGap * 4; i++) {
       game.step(fakeInput());
       for (const enemy of game.enemies) if (enemy.thrown) thrown.add(enemy.type);
       // Se retiran para que no le den: aquí solo se mira qué lanzan
@@ -922,6 +922,31 @@ describe('nivel 6', () => {
     expect(thrown).toContain('woodBarrel');
     expect(thrown).toContain('ironBarrel');
     expect([...thrown].some((type) => ['normal', 'fast', 'heavy'].includes(type))).toBe(true);
+  });
+
+  it('los barriles se lanzan menos que las botellas: el de madera, la mitad; el de hierro, un tercio', () => {
+    const game = session(6, { modifiers: withModifiers({ invincible: true }) });
+    game.step(fakeInput('shoot'));
+    // Cada lanzamiento es un objeto distinto: se cuentan una sola vez por tipo
+    const seen = new Set<unknown>();
+    const count = { bottles: 0, woodBarrel: 0, ironBarrel: 0 };
+    for (let i = 0; i < getLevel(6).interior!.throwGap * 12; i++) {
+      game.step(fakeInput());
+      for (const enemy of game.enemies) {
+        if (!enemy.thrown || seen.has(enemy)) continue;
+        seen.add(enemy);
+        count[
+          enemy.type === 'woodBarrel' || enemy.type === 'ironBarrel' ? enemy.type : 'bottles'
+        ]++;
+      }
+      game.enemies = game.enemies.filter((enemy) => !enemy.thrown);
+    }
+    // Dos seguratas lanzan botellas, así que por segurata: botellas / 2
+    const perBottleGuard = count.bottles / 2;
+    expect(count.woodBarrel).toBeCloseTo(perBottleGuard / 2, -0.5);
+    expect(count.ironBarrel).toBeCloseTo(perBottleGuard / 3, -0.5);
+    expect(count.ironBarrel).toBeLessThan(count.woodBarrel);
+    expect(count.woodBarrel).toBeLessThan(perBottleGuard);
   });
 
   it('la chica 3 sale por la puerta del lateral: se abre al llegar ella y se cierra después', () => {

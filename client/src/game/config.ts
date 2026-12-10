@@ -685,11 +685,15 @@ export const CITY_HALL = {
     field: { left: 90, right: 710 },
     /** `look`: qué segurata es (guard-N en art/people/). */
     guards: [
-      // Los de los laterales (más abajo) lanzan barriles, cada uno de los suyos
-      { look: 1, x: 150, y: 240, throws: ['woodBarrel'] },
-      { look: 2, x: 210, y: 185, throws: ['normal', 'fast', 'heavy'] },
-      { look: 4, x: 595, y: 185, throws: ['normal', 'fast', 'heavy'] },
-      { look: 3, x: 650, y: 240, throws: ['ironBarrel'] },
+      // Los de los laterales (más abajo) lanzan barriles, cada uno de los suyos.
+      // `throwScale` multiplica la espera entre lanzamientos (throwGap en
+      // levels.ts): los barriles abren un abanico entero de espuma, así que se
+      // lanzan menos que las botellas: el de madera, la mitad de veces (×2) y
+      // el de hierro, un tercio (×3, dos tercios menos)
+      { look: 1, x: 150, y: 240, throws: ['woodBarrel'], throwScale: 2 },
+      { look: 2, x: 210, y: 185, throws: ['normal', 'fast', 'heavy'], throwScale: 1 },
+      { look: 4, x: 595, y: 185, throws: ['normal', 'fast', 'heavy'], throwScale: 1 },
+      { look: 3, x: 650, y: 240, throws: ['ironBarrel'], throwScale: 3 },
     ],
     /** Dónde baila cada chica y hacia dónde huye (al llegar, desaparece). */
     dancers: [
@@ -766,7 +770,13 @@ export const CITY_HALL = {
 } as const satisfies {
   hall: {
     field: Playfield;
-    guards: readonly { look: number; x: number; y: number; throws: readonly EnemyTypeId[] }[];
+    guards: readonly {
+      look: number;
+      x: number;
+      y: number;
+      throws: readonly EnemyTypeId[];
+      throwScale: number;
+    }[];
     dancers: readonly HallDancer[];
     discoBalls: readonly { x: number; sparklesDrop: number }[];
     alarmSteps: number;
@@ -905,9 +915,8 @@ export const COLORS = {
   enemy: '#aa00ff',
   enemyBullet: '#ff0000',
   hud: '#ffffff',
-  /** Sombra dura de los textos del canvas (marcador, nombre de los jefes, GAME OVER). */
+  /** Sombra dura de los textos del canvas (marcador y nombre de los jefes). */
   textShadow: '#000000',
-  overlay: 'rgba(0, 0, 0, 0.7)',
   /** Fundido a negro al entrar en el ayuntamiento (final del nivel 5). */
   fade: '#000000',
   /** Hueco de una puerta abierta (la de la planta baja por la que huye una chica). */
@@ -916,7 +925,6 @@ export const COLORS = {
   bubble: '#ffffff',
   bubbleBorder: '#000000',
   bubbleText: '#000000',
-  gameOver: '#ff0000',
   bossHealth: '#ff3b3b',
   /** Barra del jefe en fase de furia. */
   bossEnraged: '#ff00c8',
@@ -930,6 +938,3 @@ export const COLORS = {
   /** Fondo mientras se descarga la imagen del callejón. */
   background: '#1a1418',
 } as const;
-
-/** Milisegundos que se muestra "GAME OVER" antes de volver al menú. */
-export const GAME_OVER_DELAY_MS = 2000;

@@ -2,7 +2,7 @@
  * PÁGINA "JUGAR": coordina las pantallas del juego.
  *
  *   menú ──► (elegir nivel) ──► intro* ──► partida ─┬─► victoria ──► siguiente nivel / menú
- *                                                   ├─► game over ──► menú (automático)
+ *                                                   ├─► game over ──► reiniciar nivel / menú
  *                                                   ├─► pausa ──► continuar / salir al menú
  *                                                   └─► texto de historia ──► sigue la partida
  *                                                       (al empezar o antes de los jefes, ver story.ts)
@@ -36,7 +36,7 @@ import {
 } from '../../features/progress/jacketTutorial';
 import { useDifficulty } from '../../features/progress/useDifficulty';
 import { useProgress } from '../../features/progress/useProgress';
-import { CONTROLS, GAME_OVER_DELAY_MS } from '../../game/config';
+import { CONTROLS } from '../../game/config';
 import type { DialogMoment, GameResult, GameStatus } from '../../game/GameSession';
 import { LevelSelectDialog } from './LevelSelectDialog';
 import { OptionsDialog } from './OptionsDialog';
@@ -208,13 +208,6 @@ export function PlayPage() {
   // Las partidas perdidas también cuentan para "Mis partidas" y el ranking
   const handleGameOver = useCallback((result: GameResult) => saveScore(result), [saveScore]);
 
-  // Tras el "GAME OVER", volver al menú pasados unos segundos
-  useEffect(() => {
-    if (gameStatus !== 'over') return;
-    const timer = setTimeout(backToMenu, GAME_OVER_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [gameStatus]);
-
   return (
     <>
       {/* Flotando encima de todo: si ocupara sitio en la página, empujaría el juego
@@ -311,6 +304,15 @@ export function PlayPage() {
                   {/* Salir desmonta la partida: el bucle y el teclado se paran solos */}
                   <Button variant="ghost" onClick={backToMenu}>
                     {t('play.quitToMenu')}
+                  </Button>
+                </GameOverlay>
+              )}
+
+              {gameStatus === 'over' && (
+                <GameOverlay variant="gameover" title={t('play.gameOver')}>
+                  <Button onClick={() => play(screen.levelId)}>{t('play.restartLevel')}</Button>
+                  <Button variant="ghost" onClick={backToMenu}>
+                    {t('play.backToMenu')}
                   </Button>
                 </GameOverlay>
               )}

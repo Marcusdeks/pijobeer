@@ -136,7 +136,6 @@ export interface RenderLabels {
     required: number | null;
     points: number;
   }) => string;
-  gameOver: string;
   /** Nombre del jefe (o de la pareja, si salen varios iguales) para su barra de vida. */
   bossName: (id: BossId, count: number) => string;
   /** Lo que grita cada chica de la fiesta al huir (su bocadillo). */
@@ -231,8 +230,7 @@ export function renderGame(
     drawBossBar(ctx, barBosses, name, session.isGuarded(firstBoss));
   }
 
-  // 5. Fin de partida (la pausa y la victoria son menús HTML, ver la cabecera del archivo)
-  if (session.status === 'over') drawOverlay(ctx, labels.gameOver, COLORS.gameOver, 32);
+  // 5. La pausa, la victoria y el GAME OVER son menús HTML (ver la cabecera del archivo)
 
   // 6. Fundido a negro de las escenas de puerta (y vuelta a verse al llegar al
   // despacho): tapa todo, también el marcador
@@ -787,20 +785,4 @@ function healthColor(player: Player): string {
 function fillRect(ctx: CanvasRenderingContext2D, rect: Rect, color: string): void {
   ctx.fillStyle = color;
   ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-}
-
-/** Oscurece la pantalla y escribe un texto centrado. */
-function drawOverlay(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  color: string,
-  fontSize: number,
-): void {
-  ctx.fillStyle = COLORS.overlay;
-  ctx.fillRect(0, 0, ARENA.width, ARENA.height);
-
-  ctx.font = `${fontSize}px ${PIXEL_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  fillPixelText(ctx, text, ARENA.width / 2, ARENA.height / 2, color, 4);
 }
