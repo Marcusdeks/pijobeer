@@ -10,11 +10,6 @@ peticiones futuras*
 *.jsonl
 privado/
 
-# Música solo para este equipo: el juego la lee de sound/<estilo>/ (ver
-# client/src/assets/music/LEEME.md) y también sirve para probar "Subir tu canción".
-# Pueden tener derechos de autor, así que no se publican.
-sound/
-
 # Demo de escritorio para los amigos (DEMO/LEEME.md): ni su código ni los
 # ejecutables se publican; se regenera con DEMO/build.ps1
 DEMO/

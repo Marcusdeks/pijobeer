@@ -4,7 +4,8 @@
  *   -> assets/sprites/disco.png (+ .json)                bolas de discoteca y sus brillos
  *   -> assets/sprites/city-hall.png (+ .json)            la gente: seguratas, chicas y alcalde
  *
- * Arte fuente: art/rooms/, art/props/disco-*.png y art/people/, sobre fondo magenta.
+ * Arte fuente: art/rooms/, art/props/disco-*.png, art/people/ y el alcalde en
+ * art/bosses/ (es un jefe), sobre fondo magenta.
  *
  * SALAS: la planta baja (hall) y el despacho del alcalde (office). Son fijas
  * (no avanzan como los callejones), así que se escalan enteras al ancho del
@@ -58,7 +59,8 @@ const HEIGHT = { guard: 66, girl: 62, officeGirl: 70, mayor: 86 };
  * Animaciones de la gente, en el orden de las filas de la hoja.
  *
  *   id        nombre de la fila (el juego la busca por él en city-hall.json)
- *   file      tira de art/people/
+ *   file      tira de art/people/ (o de la carpeta `dir`, si la lleva)
+ *   dir       carpeta de art/ si no es people/ (el alcalde, que es un jefe, está en bosses/)
  *   standing  alto, en el dibujo, de una pose de pie de la tira. Cada tira
  *             está dibujada a una escala distinta (bailando, asustada y
  *             corriendo no miden lo mismo), así que la escala sale de aquí:
@@ -86,7 +88,7 @@ const PEOPLE = [
   { id: 'office-girl-1', file: 'girl-1-dance.png', standing: 495, height: HEIGHT.officeGirl },
   { id: 'office-girl-5', file: 'girl-5-dance.png', standing: 475, height: HEIGHT.officeGirl },
   // Andando, 4 poses: la primera y la última, de pie (con ellas se le ve quieto al lanzar)
-  { id: 'mayor', file: 'mayor-walk.png', standing: 446, height: HEIGHT.mayor },
+  { id: 'mayor', dir: 'bosses', file: 'mayor-walk.png', standing: 446, height: HEIGHT.mayor },
 ];
 
 export async function buildCityHallSheets() {
@@ -168,7 +170,9 @@ async function buildDisco() {
 async function buildPeople() {
   const rows = [];
   for (const person of PEOPLE) {
-    const image = await loadWithoutBackground(path.join(ART_DIR, 'people', person.file));
+    const image = await loadWithoutBackground(
+      path.join(ART_DIR, person.dir ?? 'people', person.file),
+    );
     const top = person.top ?? 0;
     const region = { ...fullRegion(image), top, height: image.height - top };
     // Sin `count`: cada tira trae las poses que trae (3 o 4); las motas se descartan

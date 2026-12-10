@@ -119,11 +119,19 @@ export function PlayPage() {
     }
   }, [stageKey]);
 
-  // Música solo en esta página (menú y partida): empieza al entrar y se para al salir
+  /* Música solo durante la partida: empieza al jugar, se pausa con el menú de
+     pausa (y sigue donde iba al continuar) y se para en el menú principal. Al
+     reiniciar o pasar de nivel la pantalla sigue siendo 'playing', así que no
+     se corta. */
+  const inGame = screen.name === 'playing';
   useEffect(() => {
-    music.play();
-    return () => music.stop();
-  }, []);
+    if (!inGame) music.stop();
+    else if (gameStatus === 'paused') music.pause();
+    else music.play();
+  }, [inGame, gameStatus]);
+
+  // Al salir de la página (a Puntuaciones, al perfil...), silencio
+  useEffect(() => () => music.stop(), []);
 
   /** Empieza un nivel: pasa por la intro solo si aún no se ha visto. */
   function startLevel(levelId: number) {

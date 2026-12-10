@@ -17,10 +17,15 @@ interface DialogProps {
   title: string;
   /** Se llama al cerrar, sea con el botón o con Escape. */
   onClose: () => void;
+  /**
+   * false = sin el "Cerrar" de abajo, porque la ventana pone el suyo donde
+   * mejor se vea (Opciones, junto a "Siguiente canción"). Escape sigue cerrando.
+   */
+  showClose?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, showClose = true, children }: DialogProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -34,9 +39,11 @@ export function Dialog({ title, onClose, children }: DialogProps) {
     <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby={titleId}>
       <h2 id={titleId}>{title}</h2>
       {children}
-      <Button variant="ghost" className={styles.close} onClick={() => dialogRef.current?.close()}>
-        {t('common.close')}
-      </Button>
+      {showClose && (
+        <Button variant="ghost" className={styles.close} onClick={() => dialogRef.current?.close()}>
+          {t('common.close')}
+        </Button>
+      )}
     </dialog>
   );
 }

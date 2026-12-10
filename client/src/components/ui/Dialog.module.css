@@ -9,7 +9,11 @@
      y deja margen alrededor, así que el marco, que va por fuera, cabe sin más */
   box-shadow: var(--frame-primary), var(--shadow-pixel);
   text-align: center;
-  overflow: visible;
+  /* Nunca más alta que la pantalla: si el contenido no cabe, se desplaza por
+     dentro y los botones siguen a la vista. El marco es una sombra, que se
+     dibuja fuera de la caja, así que el desplazamiento no lo recorta */
+  max-height: calc(100dvh - var(--pixel) * 8);
+  overflow-y: auto;
 }
 
 /* El fondo oscuro que pone el navegador detrás del <dialog> */

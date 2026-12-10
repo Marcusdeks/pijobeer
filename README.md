@@ -146,23 +146,23 @@ Todo el arte fuente llega igual (dibujos sobre fondo magenta, a tamaños distint
 por un punto fijo (el "ancla") y, si hace falta, los gira. Las herramientas comunes están en
 `scripts/sprites/lib.mjs` y cada hoja tiene su módulo:
 
-| Hoja                | Arte fuente        | Frames                                                                        | Ancla              |
-| ------------------- | ------------------ | ----------------------------------------------------------------------------- | ------------------ |
-| `player.png`        | `art/player/`      | 8 direcciones × (neutro, paso, neutro, paso)                                  | pies (32, 69)      |
-| `player-jacket.png` | `art/player/`      | 1 (tapándose con la chupa, de espaldas)                                       | pies (32, 69)      |
-| `enemy-bottles.png` | `art/enemies/`     | 3 colores × 5 (cerrada → chapa → espuma → …)                                  | base de la botella |
-| `bullet-foam.png`   | `art/projectiles/` | 2 cortos (salida) + 3 largos (en bucle)                                       | cabeza del chorro  |
-| `bullet-opener.png` | `art/projectiles/` | 4 (llamas en bucle)                                                           | aro del abrechapas |
-| `bosses.png`        | `art/bosses/`      | 2 barriles jefe (madera, hierro) × (normal, destello blanco)                  | centro del jefe    |
-| `pijo.png`          | `art/bosses/`      | 4 poses (2 pasos de lado, brazo arriba, lanzando) × (normal, destello)        | pies (36, 78)      |
-| `primo.png`         | `art/bosses/`      | andar (4) + lanzar barril de madera (6) y de hierro (6) × (normal, destello)  | pies               |
-| `barrel-minion.png` | `art/bosses/`      | barriles pequeños (madera y hierro, los jefes reducidos) × (normal, destello) | centro del barril  |
-| `pickups.png`       | `art/pickups/`     | 2 latas (vida, velocidad), sin animación                                      | centro de la lata  |
-| `truck.png`         | `art/props/`       | el camión del final del nivel 5 (con su sombra semitransparente)              | —                  |
-| `alley-N.webp`      | `art/alleys/`      | suelo + paredes de cada callejón                                              | —                  |
-| `room-*.webp`       | `art/rooms/`       | las dos salas del ayuntamiento (nivel 6): planta baja y despacho              | —                  |
-| `disco.png`         | `art/props/`       | bola de discoteca girando (4) + sus brillos (4), que encajan debajo           | arranque cadena    |
-| `city-hall.png`     | `art/people/`      | seguratas, chicas (bailar, asustarse, huir) y alcalde × (normal, destello)    | pies               |
+| Hoja                | Arte fuente                               | Frames                                                                        | Ancla              |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| `player.png`        | `art/player/`                             | 8 direcciones × (neutro, paso, neutro, paso)                                  | pies (32, 69)      |
+| `player-jacket.png` | `art/player/`                             | 1 (tapándose con la chupa, de espaldas)                                       | pies (32, 69)      |
+| `enemy-bottles.png` | `art/enemies/`                            | 3 colores × 5 (cerrada → chapa → espuma → …)                                  | base de la botella |
+| `bullet-foam.png`   | `art/projectiles/`                        | 2 cortos (salida) + 3 largos (en bucle)                                       | cabeza del chorro  |
+| `bullet-opener.png` | `art/projectiles/`                        | 4 (llamas en bucle)                                                           | aro del abrechapas |
+| `bosses.png`        | `art/bosses/`                             | 2 barriles jefe (madera, hierro) × (normal, destello blanco)                  | centro del jefe    |
+| `pijo.png`          | `art/bosses/`                             | 4 poses (2 pasos de lado, brazo arriba, lanzando) × (normal, destello)        | pies (36, 78)      |
+| `primo.png`         | `art/bosses/`                             | andar (4) + lanzar barril de madera (6) y de hierro (6) × (normal, destello)  | pies               |
+| `barrel-minion.png` | `art/bosses/`                             | barriles pequeños (madera y hierro, los jefes reducidos) × (normal, destello) | centro del barril  |
+| `pickups.png`       | `art/pickups/`                            | 2 latas (vida, velocidad), sin animación                                      | centro de la lata  |
+| `truck.png`         | `art/props/`                              | el camión del final del nivel 5 (con su sombra semitransparente)              | —                  |
+| `alley-N.webp`      | `art/alleys/`                             | suelo + paredes de cada callejón                                              | —                  |
+| `room-*.webp`       | `art/rooms/`                              | las dos salas del ayuntamiento (nivel 6): planta baja y despacho              | —                  |
+| `disco.png`         | `art/props/`                              | bola de discoteca girando (4) + sus brillos (4), que encajan debajo           | arranque cadena    |
+| `city-hall.png`     | `art/people/` (el alcalde, `art/bosses/`) | seguratas, chicas (bailar, asustarse, huir) y alcalde × (normal, destello)    | pies               |
 
 - **`player.json`** lo escribes tú y es la fuente de verdad del jugador (tamaño de frame, filas, pivote,
   velocidad). Los demás `.json` los **genera** el script: no se editan a mano.
@@ -402,16 +402,17 @@ fondo que no es magenta liso, restos fuera de las poses o poses cortadas por el 
 
 ### Música
 
-En _Opciones_ se elige el **volumen** y el **estilo**: _8 bits_ (el de por defecto), _Heavy metal_,
-_Hard rock_, _Black metal_ o **_Tu música_**. Los ajustes se recuerdan en el navegador.
+En _Opciones_ se elige el **volumen** y el **estilo**: _Heavy metal_, _Hard rock_, _Black metal_ o
+**_Tu música_**. Los ajustes se recuerdan en el navegador.
 
-- Las canciones de cada estilo van en `client/src/assets/music/<estilo>/` (`8-bit`, `heavy-metal`,
-  `hard-rock`, `black-metal`), con cualquier nombre (.ogg o .mp3). Suenan **al azar**, una detrás de otra, y
-  la primera empieza en un **punto al azar** de la canción. No hay que tocar código: el juego las detecta al
+- Las canciones de cada estilo van en `client/src/assets/music/<estilo>/` (`heavy-metal`, `hard-rock`,
+  `black-metal`), con cualquier nombre (.ogg o .mp3). Suenan **al azar**, una detrás de otra, y
+  la primera de cada partida empieza en un **punto al azar** de la canción. No hay que tocar código: el juego las detecta al
   compilar.
-- `pijobeer/sound/<estilo>/` funciona igual, pero está en `.gitignore`: lo que hay ahí (p. ej. las canciones
-  de 8 bits y de black metal) suena en local y nunca se publica, por los derechos de autor.
-- Solo suena en la página de _Jugar_ (menú y partida), sin cortarse al pasar de una a otra. El altavoz
+- `pijobeer/sound/<estilo>/` funciona igual y también se publica: ahí están las canciones de black metal, que
+  son del autor del juego.
+- Solo suena **durante la partida**: en el menú, no. Se **pausa** con el menú de pausa y sigue donde iba al
+  continuar; al reiniciar o pasar de nivel no se corta. El altavoz
   (silenciar) y el volumen están junto a la barra, en Opciones y en el menú de pausa (tecla P).
 - **Tu música**: el jugador sube canciones **.mp3** sueltas o **una carpeta entera** (un álbum). Suenan en
   orden de pista, una detrás de otra y en bucle, sin cortarse al cambiar de pantalla, y se puede saltar a la

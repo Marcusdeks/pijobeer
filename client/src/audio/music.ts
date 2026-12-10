@@ -1,21 +1,22 @@
 /**
  * MÚSICA DEL JUEGO.
  *
- * Hay un ESTILO de música elegido en Opciones (8 bits, heavy metal, hard rock,
- * black metal o "tu música"). Cada estilo es una LISTA de canciones:
+ * Hay un ESTILO de música elegido en Opciones (heavy metal, hard rock, black
+ * metal o "tu música"). Cada estilo es una LISTA de canciones:
  *
  *   - Las del juego: cualquier .ogg o .mp3 que haya en
- *     client/src/assets/music/<estilo>/. Suenan AL AZAR, una detrás de otra.
- *     No hay que tocar código: Vite detecta al compilar qué archivos existen
- *     (import.meta.glob). La primera que suena (al entrar o al cambiar de
- *     estilo) empieza en un punto al azar de la canción: así cada visita
- *     suena distinta. Las siguientes, desde el principio.
+ *     client/src/assets/music/<estilo>/ o en pijobeer/sound/<estilo>/. Suenan
+ *     AL AZAR, una detrás de otra. No hay que tocar código: Vite detecta al
+ *     compilar qué archivos existen (import.meta.glob). La primera que suena
+ *     (al empezar una partida) arranca en un punto al azar de la canción: así
+ *     cada partida suena distinta. Las siguientes, desde el principio.
  *   - "Tu música": las que ha subido el jugador. Suenan EN ORDEN (un álbum
  *     se oye como es) y vuelven a empezar al acabar.
  *
- * La música solo suena en la página de Jugar (menú y partida): PlayPage
- * llama a play() al entrar y a stop() al salir. Entre el menú y la partida
- * no se corta: la canción sigue donde iba.
+ * La música solo suena DURANTE LA PARTIDA, no en el menú. PlayPage llama a
+ * play() al empezar a jugar, a pause() con el menú de pausa (play() la
+ * reanuda donde iba) y a stop() al volver al menú. Al reiniciar o pasar de
+ * nivel no se corta: la canción sigue donde iba.
  *
  * Los navegadores no dejan reproducir sonido hasta que el usuario interactúa
  * con la página (un clic, una tecla). Si al entrar aún no se puede, la
@@ -24,7 +25,7 @@
 import { loadCustomTracks, saveCustomTracks, type CustomTrack } from './customTrackStore';
 
 /** Estilos con canciones propias del juego, en el orden del menú (= nombre de su carpeta). */
-export const MUSIC_STYLES = ['8-bit', 'heavy-metal', 'hard-rock', 'black-metal'] as const;
+export const MUSIC_STYLES = ['heavy-metal', 'hard-rock', 'black-metal'] as const;
 
 /** 'custom' = la música que ha subido el jugador. */
 export type MusicStyle = (typeof MUSIC_STYLES)[number] | 'custom';
@@ -37,11 +38,9 @@ interface Track {
 
 /**
  * Dos sitios de donde salen las canciones de cada estilo, con la misma
- * estructura (<carpeta>/<estilo>/<canción>):
- *   - client/src/assets/music/: música que SÍ se publica (propia o con licencia libre).
- *   - pijobeer/sound/: música que solo suena en local. Esa carpeta está en
- *     .gitignore, así que nunca llega al repositorio público (derechos de autor).
- *     En una copia sin ella, ese estilo simplemente tiene menos canciones.
+ * estructura (<carpeta>/<estilo>/<canción>): client/src/assets/music/ y
+ * pijobeer/sound/. Las dos se publican: solo puede ir música propia o con
+ * derechos para usarla (la de sound/ es del autor del juego).
  */
 const files = import.meta.glob<string>(
   ['../assets/music/*/*.{ogg,mp3}', '../../../sound/*/*.{ogg,mp3}'],
@@ -87,7 +86,7 @@ const DEFAULTS: StoredSettings = {
 class MusicPlayer {
   private audio: HTMLAudioElement | null = null;
   private current: Track | null = null;
-  /** true entre play() y stop(): la página de Jugar quiere música. */
+  /** true entre play() y stop(): hay una partida en marcha (aunque esté en pausa). */
   private active = false;
   private index = 0;
   private stored = readStored();
@@ -96,6 +95,8 @@ class MusicPlayer {
   private failures = 0;
   /** true si la próxima canción que empiece debe hacerlo en un punto al azar (ver startAudio). */
   private randomStart = false;
+  /** true con el menú de pausa: nada debe volver a hacerla sonar hasta play(). */
+  private paused = false;
   private snapshot = this.buildSnapshot();
   private readonly listeners = new Set<() => void>();
 
@@ -111,15 +112,26 @@ class MusicPlayer {
       });
   }
 
-  /** Empieza la música (si ya sonaba, sigue con lo que iba). */
+  /** Empieza la música; si ya sonaba, sigue con lo que iba, y si estaba en pausa, la reanuda. */
   play(): void {
-    if (this.active) return;
+    this.paused = false;
+    if (this.active) {
+      if (this.audio?.paused) this.audio.play().catch(() => {});
+      return;
+    }
     this.active = true;
     this.randomStart = true;
     this.index = this.firstIndex();
     this.startCurrent();
   }
 
+  /** Pausa la canción sin perder por dónde iba (menú de pausa): play() la reanuda. */
+  pause(): void {
+    this.paused = true;
+    this.audio?.pause();
+  }
+
+  /** Para la música del todo: la próxima vez, otra canción y desde otro punto. */
   stop(): void {
     this.active = false;
     this.stopAudio();
@@ -238,7 +250,8 @@ class MusicPlayer {
   /** El navegador aún no deja sonar: se reintenta con el primer clic o tecla del jugador. */
   private resumeOnInteraction(audio: HTMLAudioElement): void {
     const retry = () => {
-      if (this.audio === audio) audio.play().catch(() => {});
+      // Si entretanto se ha pausado (la tecla P también cuenta como pulsación), se respeta
+      if (this.audio === audio && !this.paused) audio.play().catch(() => {});
     };
     window.addEventListener('pointerdown', retry, { once: true });
     window.addEventListener('keydown', retry, { once: true });

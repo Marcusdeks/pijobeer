@@ -61,7 +61,8 @@ export function OptionsDialog({ difficulty, onDifficultyChange, onClose }: Optio
   }
 
   return (
-    <Dialog title={t('options.title')} onClose={onClose}>
+    // Su "Cerrar" va al final, junto a "Siguiente canción" (ver más abajo)
+    <Dialog title={t('options.title')} onClose={onClose} showClose={false}>
       <section className={styles.section}>
         {/* Radios nativos: se eligen con flechas del teclado y los lectores de pantalla los anuncian */}
         <fieldset className={styles.choices}>
@@ -132,23 +133,26 @@ export function OptionsDialog({ difficulty, onDifficultyChange, onClose }: Optio
             {t('options.customTracks', { n: settings.customTrackCount })}
           </p>
         )}
-        {settings.currentTrack && (
-          <div className={styles.nowPlaying}>
-            <p className={styles.hint}>
-              {t('options.nowPlaying', { name: settings.currentTrack })}
-            </p>
-            {settings.trackCount > 1 && (
-              <Button variant="ghost" onClick={() => music.nextTrack()}>
-                {t('options.nextTrack')}
-              </Button>
-            )}
-          </div>
-        )}
         {uploadMessages.map((message) => (
           <p key={message} className={styles.error} role="alert">
             {message}
           </p>
         ))}
+        {settings.currentTrack && (
+          <p className={styles.hint}>{t('options.nowPlaying', { name: settings.currentTrack })}</p>
+        )}
+        {/* "Cerrar" siempre a la vista, en la misma fila que "Siguiente canción"
+            (que solo sale si está sonando algo y hay más de una) */}
+        <div className={styles.nowPlaying}>
+          {settings.currentTrack && settings.trackCount > 1 && (
+            <Button variant="ghost" onClick={() => music.nextTrack()}>
+              {t('options.nextTrack')}
+            </Button>
+          )}
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+        </div>
       </section>
     </Dialog>
   );
